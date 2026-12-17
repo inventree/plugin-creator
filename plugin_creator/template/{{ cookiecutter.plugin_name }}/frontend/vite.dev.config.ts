@@ -4,8 +4,8 @@ import { viteExternalsPlugin } from 'vite-plugin-externals'
 import viteConfig, { externalLibs } from './vite.config'
 import InventreeHmrPlugin from '@inventreedb/ui/vite';
 
-{% if cookiecutter.frontend.translation -%}
 import react from "@vitejs/plugin-react-swc"
+{% if cookiecutter.frontend.translation -%}
 import { lingui } from "@lingui/vite-plugin"
 {%- endif %}
 
@@ -41,11 +41,15 @@ export default defineConfig((cfg) => {
   config.plugins = [
     {% if cookiecutter.frontend.translation -%}
     lingui(),
+    {%- endif %}
+    // Share the "fast refresh" runtime of the InvenTree frontend server,
+    // so that changes to the plugin code are shown without reloading the page
     react({
+      {% if cookiecutter.frontend.translation -%}
       plugins: [["@lingui/swc-plugin", {}]],
+      {%- endif %}
       reactRefreshHost: 'http://localhost:5173',
     }),
-    {%- endif %}
     viteExternalsPlugin(externalLibs),
     InventreeHmrPlugin(),
   ];
