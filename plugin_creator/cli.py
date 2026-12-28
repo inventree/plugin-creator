@@ -183,6 +183,11 @@ def main():
     else:
         context = gather_info(context)
 
+    # Ensure that the plugin class inherits from the mixins in a valid order
+    context["plugin_mixins"]["mixin_list"] = mixins.order_mixins(
+        context["plugin_mixins"]["mixin_list"]
+    )
+
     src_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "template")
 
     output_dir = os.path.abspath(args.output)

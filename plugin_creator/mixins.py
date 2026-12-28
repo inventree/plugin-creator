@@ -8,33 +8,52 @@ from questionary.prompts.common import Choice
 from .helpers import info, remove_dir, remove_file
 
 
-def available_mixins() -> list:
-    """Return a list of available plugin mixin classes."""
+def available_mixins() -> dict:
+    """Return the available plugin mixin classes, with a brief description of each."""
     # TODO: Support the commented out mixins
 
-    return [
-        # 'ActionMixin',
-        # 'APICallMixin',
-        'AppMixin',
-        # 'BarcodeMixin',
-        'CurrencyExchangeMixin',
-        'EventMixin',
-        # 'DataExportMixin',
-        # 'IconPackMixin',
-        # 'LabelPrintingMixin',
-        'LocateMixin',
-        # 'MailMixin',
-        # 'NavigationMixin',
-        # 'NotificationMixin',
-        'ReportMixin',
-        'ScheduleMixin',
-        'SettingsMixin',
-        # 'SupplierBarcodeMixin',
-        'TransitionMixin',
-        'UrlsMixin',
-        'UserInterfaceMixin',
-        'ValidationMixin',
-    ]
+    return {
+        # 'ActionMixin': 'Run custom actions via the API',
+        # 'AllocateMixin': 'Customize automatic stock allocation',
+        'APICallMixin': 'Call external APIs (InvenTree 1.8+)',
+        'AppMixin': 'Add custom database models',
+        # 'BarcodeMixin': 'Support custom barcode formats',
+        'CurrencyExchangeMixin': 'Provide currency exchange rates',
+        # 'DataExportMixin': 'Customize data exports',
+        'EventMixin': 'Respond to InvenTree events',
+        # 'IconPackMixin': 'Add custom icon packs',
+        # 'LabelPrintingMixin': 'Support custom label printers',
+        'LocateMixin': 'Locate stock items and locations',
+        # 'MachineDriverMixin': 'Add custom machine types and drivers',
+        # 'MailMixin': 'Process incoming and outgoing emails',
+        # 'NotificationMixin': 'Send notifications via external services',
+        'ReportMixin': 'Add custom data to reports and labels',
+        'ScheduleMixin': 'Run scheduled background tasks',
+        'SettingsMixin': 'Add configurable plugin settings',
+        # 'SupplierBarcodeMixin': 'Support supplier barcodes',
+        # 'SupplierMixin': 'Import part data from suppliers',
+        'TransitionMixin': 'Customize order status transitions',
+        'UrlsMixin': 'Add custom API endpoints',
+        'UserInterfaceMixin': 'Add custom user interface elements',
+        'ValidationMixin': 'Add custom data validation rules',
+        # 'WellKnownMixin': 'Advertise well-known URLs',
+    }
+
+
+def order_mixins(mixins: list) -> list:
+    """Sort mixins into the order in which the plugin class must inherit from them.
+
+    Some mixins extend (or rely on) another mixin, and must be listed before it:
+
+    - SupplierBarcodeMixin extends BarcodeMixin
+    - SupplierMixin extends SettingsMixin
+    - APICallMixin must be listed before SettingsMixin
+
+    So, these "base" mixins are moved to the end. The order is otherwise unchanged.
+    """
+    base_mixins = ['BarcodeMixin', 'SettingsMixin']
+
+    return sorted(mixins, key=lambda mixin: mixin in base_mixins)
 
 
 def get_mixins() -> list:
@@ -43,7 +62,10 @@ def get_mixins() -> list:
     defaults = ['SettingsMixin', 'UserInterfaceMixin']
 
     choices = [
-        Choice(title=title, checked=title in defaults) for title in available_mixins()
+        Choice(
+            title=f'{name} - {description}', value=name, checked=name in defaults
+        )
+        for name, description in available_mixins().items()
     ]
 
     return questionary.checkbox('Select plugin mixins', choices=choices).ask()

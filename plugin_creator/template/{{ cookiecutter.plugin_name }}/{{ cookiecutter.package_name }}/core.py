@@ -11,6 +11,9 @@ from order.status_codes import PurchaseOrderStatus
 from plugin import InvenTreePlugin
 {% if cookiecutter.plugin_mixins.mixin_list %}
 from plugin.mixins import {{ cookiecutter.plugin_mixins.mixin_list | map('trim') | join(', ') }}
+{%- if "APICallMixin" in cookiecutter.plugin_mixins.mixin_list %}
+from plugin.mixins import api
+{%- endif %}
 {% endif %}
 from . import PLUGIN_VERSION
 
@@ -36,7 +39,11 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
     LICENSE = "{{ cookiecutter.license_key }}"
 
     # Optionally specify supported InvenTree versions
+    {%- if "APICallMixin" in cookiecutter.plugin_mixins.mixin_list %}
+    MIN_VERSION = '1.8.0'  # Required for the APICallMixin features used by this plugin
+    {%- else %}
     # MIN_VERSION = '0.18.0'
+    {%- endif %}
     # MAX_VERSION = '2.0.0'
 
     {% if "UserInterfaceMixin" in cookiecutter.plugin_mixins.mixin_list -%}
@@ -64,8 +71,57 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
             'description': 'A custom value',
             'validator': int,
             'default': 42,
-        }
+        },
+        {%- if "APICallMixin" in cookiecutter.plugin_mixins.mixin_list %}
+        'API_URL': {
+            'name': 'API URL',
+            'description': 'Host name of the external API (without the https:// prefix)',
+            'default': 'api.example.com',
+        },
+        'API_KEY': {
+            'name': 'API Key',
+            'description': 'Key used to authenticate with the external API',
+            'protected': True,  # Hide the value from users
+        },
+        {%- endif %}
     }
+    {%- endif %}
+    {% if "APICallMixin" in cookiecutter.plugin_mixins.mixin_list %}
+    # Call an external API (from APICallMixin)
+    # Ref: https://docs.inventree.org/en/latest/plugins/mixins/api/
+    {%- if "SettingsMixin" in cookiecutter.plugin_mixins.mixin_list %}
+    API_URL_SETTING = 'API_URL'
+
+    # Send the API key as a bearer token - other authentication strategies are available
+    API_AUTH = api.TokenAuth(api.Setting('API_KEY'))
+    {%- else %}
+    # Tip: Use the SettingsMixin to store the URL and credentials as plugin settings
+    API_AUTH = api.NoAuth()
+
+    def get_api_url(self):
+        """Return the base URL of the external API."""
+        return 'https://api.example.com'
+    {%- endif %}
+
+    def fetch_example_data(self, item_id):
+        """Fetch data from the external API.
+
+        Each call is recorded, and can be viewed by administrators.
+
+        Returns:
+            The decoded JSON response, or None if the call failed.
+        """
+        try:
+            # Values provided via 'url_args' are encoded: do not insert untrusted values into the endpoint
+            return self.api_call(
+                'items',
+                url_args={'id': item_id},
+                key='items',  # Label used to identify this call in the logs
+                raise_for_status=True,
+            )
+        except api.ApiCallError:
+            # More specific exceptions are also available, e.g. api.ApiNotFoundError
+            return None
     {%- endif %}
     {% if "CurrencyExchangeMixin" in cookiecutter.plugin_mixins.mixin_list %}
     # Support for currency exchange rates (from CurrencyExchangeMixin)
