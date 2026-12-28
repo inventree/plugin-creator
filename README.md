@@ -1,5 +1,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PyPI](https://img.shields.io/pypi/v/inventree-plugin-creator)](https://pypi.org/project/inventree-plugin-creator/)
+[![CI Checks](https://img.shields.io/github/check-runs/inventree/plugin-creator/main?label=CI%20Checks)](https://github.com/inventree/plugin-creator/actions?query=branch%3Amain)
 
 # InvenTree Plugin Creator
 
