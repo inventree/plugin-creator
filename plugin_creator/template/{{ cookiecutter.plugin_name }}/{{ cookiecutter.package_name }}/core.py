@@ -209,8 +209,76 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
                 'description': 'Hello from {{ cookiecutter.plugin_name }}',
                 'icon': 'ti:heart-handshake:outline',
                 'source': self.plugin_static_file(
-                    'Spotlight.js:{{ cookiecutter.plugin_name[0]|upper }}{{ cookiecutter.plugin_name[1:] }}SpotlightAction'
+                    'Spotlight.js:{{ cookiecutter.plugin_name }}SpotlightAction'
                 ),
+            }
+        ]
+    {% endif %}
+
+    {% if cookiecutter.frontend.features.route -%}
+    # Custom pages
+    def get_ui_routes(self, request, context, **kwargs):
+        """Return a list of custom pages to be made available in the InvenTree user interface."""
+        return [
+            {
+                'key': '{{ cookiecutter.plugin_slug }}-page',
+                'title': '{{ cookiecutter.plugin_title }} Page',
+                'description': 'Custom page',
+                'source': self.plugin_static_file('Route.js:Render{{ cookiecutter.plugin_name }}Page'),
+                'options': {
+                    # The page is available at /web/plugin/{{ cookiecutter.plugin_slug }}/page
+                    'path': 'page',
+                },
+            }
+        ]
+    {% endif %}
+
+    {% if cookiecutter.frontend.features.navigation -%}
+    # Custom navigation tabs
+    def get_ui_navigation_items(self, request, context, **kwargs):
+        """Return a list of custom tabs to be displayed in the main navigation bar."""
+        return [
+            {
+                'key': '{{ cookiecutter.plugin_slug }}-navigation',
+                'title': '{{ cookiecutter.plugin_title }}',
+                'options': {
+                    # Path is relative to the base URL of the web interface (no leading slash)
+                    {%- if cookiecutter.frontend.features.route %}
+                    'url': 'plugin/{{ cookiecutter.plugin_slug }}/page',
+                    {%- else %}
+                    # Replace this with the page you wish to link to
+                    'url': 'home',
+                    {%- endif %}
+                },
+            }
+        ]
+    {% endif %}
+
+    {% if cookiecutter.frontend.features.primary_action -%}
+    # Custom primary actions
+    def get_ui_primary_actions(self, request, context, **kwargs):
+        """Return a list of custom action buttons to be displayed in the page header."""
+
+        # Only display this action when viewing a particular part
+        if context.get('target_model') != 'part' or not context.get('target_id'):
+            return []
+
+        return [
+            {
+                'key': '{{ cookiecutter.plugin_slug }}-primary-action',
+                'title': '{{ cookiecutter.plugin_title }} Action',
+                'description': 'Custom primary action',
+                'icon': 'ti:bolt:outline',
+                # This function is called when the button is clicked
+                # To link to another page instead, provide a 'url' value in the 'options'
+                'source': self.plugin_static_file('PrimaryAction.js:{{ cookiecutter.plugin_name }}PrimaryAction'),
+                'options': {
+                    'color': 'blue',
+                },
+                'context': {
+                    # Provide additional context data to the action
+                    'part_id': context.get('target_id'),
+                },
             }
         ]
     {%- endif -%}

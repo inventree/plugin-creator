@@ -1,4 +1,4 @@
-import test, { Page } from '@playwright/test';
+import test, { expect, Page } from '@playwright/test';
 
 const BASE_URL = 'http://localhost:8000';
 
@@ -102,4 +102,35 @@ test('Plugin - Panels', async ({ page }) => {
     await page.getByText(/Today: \d{4}-\d{2}-\d{2}/).waitFor();
 
     await page.waitForTimeout(2500);
+});
+
+
+/**
+ * Test for custom navigation tab, which links to a custom page
+ */
+test('Plugin - Navigation and Route', async ({ page }) => {
+    await doLogin(page);
+
+    await page.getByRole('tab', { name: 'My Custom Plugin', exact: true }).click();
+    await page.waitForURL('**/web/plugin/my-custom-plugin/page');
+
+    await page.getByRole('heading', { name: 'My Custom Plugin Page' }).waitFor();
+    await page.getByText('This is a custom page, provided by the MyCustomPlugin plugin.').waitFor();
+});
+
+
+/**
+ * Test that the custom spotlight action is loaded and executed
+ */
+test('Plugin - Spotlight', async ({ page }) => {
+    await doLogin(page);
+
+    const dialogPromise = page.waitForEvent('dialog');
+
+    await page.getByRole('button', { name: 'open-spotlight' }).click();
+    await page.getByRole('button', { name: /Hello Action/ }).click({ noWaitAfter: true });
+
+    const dialog = await dialogPromise;
+    expect(dialog.message()).toContain('Hello');
+    await dialog.accept();
 });

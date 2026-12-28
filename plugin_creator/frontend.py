@@ -20,7 +20,30 @@ def frontend_features() -> dict:
         "panel": "Custom panel items",
         "settings": "Custom settings display",
         "spotlight": "Custom spotlight actions",
+        "route": "Custom pages (routes)",
+        "navigation": "Custom navigation tabs",
     }
+
+
+def default_features() -> list:
+    """Return the features which are pre-selected when prompting the user."""
+
+    return ["dashboard", "panel", "settings", "spotlight"]
+
+
+def python_only_features() -> list:
+    """Return the features which do not require any frontend source files."""
+
+    return ["navigation"]
+
+
+def requires_frontend(features: dict) -> bool:
+    """Return True if any of the selected features require frontend source files."""
+
+    return any(
+        enabled and key not in python_only_features()
+        for key, enabled in features.items()
+    )
 
 
 def all_features() -> dict:
@@ -47,9 +70,9 @@ def select_features() -> dict:
     choices = [
         Choice(
             title=title,
-            checked=True,
+            checked=key in default_features(),
         )
-        for title in frontend_features().values()
+        for key, title in frontend_features().items()
     ]
 
     selected = questionary.checkbox(
@@ -67,6 +90,9 @@ def remove_frontend(plugin_dir: str) -> None:
     """If frontend code is not required, remove it!"""
     remove_dir(plugin_dir, "frontend")
 
+    # The translation check requires the frontend code
+    remove_file(plugin_dir, ".github", "workflows", "translations.yaml")
+
 
 def define_frontend(enabled: bool, defaults: bool = False) -> dict:
     """Define the frontend code options for the plugin."""
@@ -79,10 +105,15 @@ def define_frontend(enabled: bool, defaults: bool = False) -> dict:
     }
 
     if enabled:
+        features = all_features() if defaults else select_features()
+
+        # Do not generate frontend code if there is nothing to build
+        has_source = requires_frontend(features)
+
         frontend.update({
-            "enabled": True,
-            "features": all_features() if defaults else select_features(),
-            "translation": True if defaults else enable_translation(),
+            "enabled": has_source,
+            "features": features,
+            "translation": has_source and (defaults or enable_translation()),
         })
     else:
         frontend.update({

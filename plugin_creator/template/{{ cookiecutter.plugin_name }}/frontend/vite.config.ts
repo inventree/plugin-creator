@@ -63,6 +63,12 @@ export default defineConfig({
         {% if cookiecutter.frontend.features.settings -%}
         './src/Settings.tsx',
         {%- endif %}
+        {% if cookiecutter.frontend.features.spotlight -%}
+        './src/Spotlight.tsx',
+        {%- endif %}
+        {% if cookiecutter.frontend.features.route -%}
+        './src/Route.tsx',
+        {%- endif %}
       ],
       output: [
         // Generate two sets of output files:

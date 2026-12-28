@@ -41,7 +41,9 @@
             "dashboard": true,
             "panel": true,
             "settings": true,
-            "spotlight": true
+            "spotlight": true,
+            "route": true,
+            "navigation": true
         }
     }
 }
