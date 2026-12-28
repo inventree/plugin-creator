@@ -8,33 +8,34 @@ from questionary.prompts.common import Choice
 from .helpers import info, remove_dir, remove_file
 
 
-def available_mixins() -> list:
-    """Return a list of available plugin mixin classes."""
+def available_mixins() -> dict:
+    """Return the available plugin mixin classes, with a brief description of each."""
     # TODO: Support the commented out mixins
 
-    return [
+    return {
         # 'ActionMixin',
-        'APICallMixin',  # Note: Must be listed before 'SettingsMixin'
-        'AppMixin',
+        # Note: 'APICallMixin' must be listed before 'SettingsMixin'
+        'APICallMixin': 'Call external APIs (InvenTree 1.8+)',
+        'AppMixin': 'Add custom database models',
         # 'BarcodeMixin',
-        'CurrencyExchangeMixin',
-        'EventMixin',
+        'CurrencyExchangeMixin': 'Provide currency exchange rates',
+        'EventMixin': 'Respond to InvenTree events',
         # 'DataExportMixin',
         # 'IconPackMixin',
         # 'LabelPrintingMixin',
-        'LocateMixin',
+        'LocateMixin': 'Locate stock items and locations',
         # 'MailMixin',
         # 'NavigationMixin',
         # 'NotificationMixin',
-        'ReportMixin',
-        'ScheduleMixin',
-        'SettingsMixin',
+        'ReportMixin': 'Add custom data to reports and labels',
+        'ScheduleMixin': 'Run scheduled background tasks',
+        'SettingsMixin': 'Add configurable plugin settings',
         # 'SupplierBarcodeMixin',
-        'TransitionMixin',
-        'UrlsMixin',
-        'UserInterfaceMixin',
-        'ValidationMixin',
-    ]
+        'TransitionMixin': 'Customize order status transitions',
+        'UrlsMixin': 'Add custom API endpoints',
+        'UserInterfaceMixin': 'Add custom user interface elements',
+        'ValidationMixin': 'Add custom data validation rules',
+    }
 
 
 def get_mixins() -> list:
@@ -43,7 +44,10 @@ def get_mixins() -> list:
     defaults = ['SettingsMixin', 'UserInterfaceMixin']
 
     choices = [
-        Choice(title=title, checked=title in defaults) for title in available_mixins()
+        Choice(
+            title=f'{name} - {description}', value=name, checked=name in defaults
+        )
+        for name, description in available_mixins().items()
     ]
 
     return questionary.checkbox('Select plugin mixins', choices=choices).ask()
