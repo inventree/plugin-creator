@@ -22,6 +22,23 @@ def frontend_features() -> dict:
         "spotlight": "Custom spotlight actions",
         "route": "Custom pages (routes)",
         "navigation": "Custom navigation tabs",
+        "primary_action": "Custom primary actions (page header buttons)",
+    }
+
+
+def feature_files() -> dict:
+    """Map each frontend feature to its source file.
+
+    Features which are defined entirely in Python code are not listed here.
+    """
+
+    return {
+        "dashboard": "Dashboard.tsx",
+        "panel": "Panel.tsx",
+        "settings": "Settings.tsx",
+        "spotlight": "Spotlight.tsx",
+        "route": "Route.tsx",
+        "primary_action": "PrimaryAction.tsx",
     }
 
 
@@ -31,19 +48,10 @@ def default_features() -> list:
     return ["dashboard", "panel", "settings", "spotlight"]
 
 
-def python_only_features() -> list:
-    """Return the features which do not require any frontend source files."""
-
-    return ["navigation"]
-
-
 def requires_frontend(features: dict) -> bool:
     """Return True if any of the selected features require frontend source files."""
 
-    return any(
-        enabled and key not in python_only_features()
-        for key, enabled in features.items()
-    )
+    return any(features.get(key, False) for key in feature_files())
 
 
 def all_features() -> dict:
@@ -134,11 +142,11 @@ def update_frontend(plugin_dir: str, context: dict) -> None:
     translation = context["frontend"].get("translation", False)
 
     # Remove features which are not needed
-    for feature in frontend_features():
+    for feature, filename in feature_files().items():
         if not features.get(feature, False):
             info(f"- Removing unused frontend feature: {feature}")
 
-            remove_file(plugin_dir, "frontend", "src", f"{feature.capitalize()}.tsx")
+            remove_file(plugin_dir, "frontend", "src", filename)
 
     if not translation:
         # Remove translation files and configuration from the frontend code

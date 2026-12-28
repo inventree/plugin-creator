@@ -75,8 +75,8 @@ test('Plugin - Panels', async ({ page }) => {
     // Navigate to the "Part" page - check for custom panel
     await page.goto(`${BASE_URL}/web/part/50/`);
 
-    // Load the plugin tab
-    await page.getByRole('tab', { name: /My Custom Plugin/ }).click();
+    // Load the plugin tab (within the page panels, not the main navigation bar)
+    await page.getByRole('tablist', { name: /panel-tabs/ }).getByRole('tab', { name: /My Custom Plugin/ }).click();
 
     // Click the "Increment Counter" button a few times
     for (let i = 0; i < 5; i++) {
@@ -128,9 +128,21 @@ test('Plugin - Spotlight', async ({ page }) => {
     const dialogPromise = page.waitForEvent('dialog');
 
     await page.getByRole('button', { name: 'open-spotlight' }).click();
-    await page.getByRole('button', { name: /Hello Action/ }).click({ noWaitAfter: true });
+    await page.getByRole('button', { name: /Hello from MyCustomPlugin/ }).click({ noWaitAfter: true });
 
     const dialog = await dialogPromise;
     expect(dialog.message()).toContain('Hello');
     await dialog.accept();
+});
+
+
+/**
+ * Test that the custom primary action is displayed on the "Part" page, and can be executed
+ */
+test('Plugin - Primary Action', async ({ page }) => {
+    await doLogin(page);
+
+    await page.goto(`${BASE_URL}/web/part/50/`);
+    await page.getByRole('button', { name: 'My Custom Plugin Action' }).click();
+    await page.getByText('you are viewing part 50').waitFor();
 });

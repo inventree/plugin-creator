@@ -69,6 +69,9 @@ export default defineConfig({
         {% if cookiecutter.frontend.features.route -%}
         './src/Route.tsx',
         {%- endif %}
+        {% if cookiecutter.frontend.features.primary_action -%}
+        './src/PrimaryAction.tsx',
+        {%- endif %}
       ],
       output: [
         // Generate two sets of output files:

@@ -9,7 +9,7 @@ import questionary
 from cookiecutter.main import cookiecutter
 
 from . import PLUGIN_CREATOR_VERSION, config, devops, frontend, mixins, validators
-from .helpers import info, success
+from .helpers import info, plugin_class_name, success
 
 
 def default_values() -> dict:
@@ -58,7 +58,7 @@ def gather_info(context: dict) -> dict:
         .strip()
     )
 
-    context["plugin_name"] = context["plugin_title"].replace(" ", "")
+    context["plugin_name"] = plugin_class_name(context["plugin_title"])
 
     # Convert the project name to a package name
     # e.g. 'Custom Plugin' -> 'custom_plugin'
