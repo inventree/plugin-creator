@@ -156,7 +156,7 @@ test('Plugin - Table Action', async ({ page }) => {
 
     await page.goto(`${BASE_URL}/web/part/category/index/parts`);
 
-    const button = page.getByRole('button', { name: 'My Custom Plugin Table Action' });
+    const button = page.getByRole('button', { name: 'action-button-my-custom-plugin-table-action' });
 
     // Button is disabled until a row is selected
     await expect(button).toBeDisabled();
