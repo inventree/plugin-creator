@@ -41,7 +41,12 @@
             "dashboard": true,
             "panel": true,
             "settings": true,
-            "spotlight": true
+            "spotlight": true,
+            "route": true,
+            "navigation": true,
+            "primary_action": true,
+            "table_action": true,
+            "file_viewer": true
         }
     }
 }

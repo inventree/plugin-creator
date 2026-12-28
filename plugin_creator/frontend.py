@@ -20,7 +20,42 @@ def frontend_features() -> dict:
         "panel": "Custom panel items",
         "settings": "Custom settings display",
         "spotlight": "Custom spotlight actions",
+        "route": "Custom pages (routes)",
+        "navigation": "Custom navigation tabs",
+        "primary_action": "Custom primary actions (page header buttons)",
+        "table_action": "Custom table actions (InvenTree 1.8+)",
+        "file_viewer": "Custom file viewers (InvenTree 1.8+)",
     }
+
+
+def feature_files() -> dict:
+    """Map each frontend feature to its source file.
+
+    Features which are defined entirely in Python code are not listed here.
+    """
+
+    return {
+        "dashboard": "Dashboard.tsx",
+        "panel": "Panel.tsx",
+        "settings": "Settings.tsx",
+        "spotlight": "Spotlight.tsx",
+        "route": "Route.tsx",
+        "primary_action": "PrimaryAction.tsx",
+        "table_action": "TableAction.tsx",
+        "file_viewer": "FileViewer.tsx",
+    }
+
+
+def default_features() -> list:
+    """Return the features which are pre-selected when prompting the user."""
+
+    return ["dashboard", "panel", "settings", "spotlight"]
+
+
+def requires_frontend(features: dict) -> bool:
+    """Return True if any of the selected features require frontend source files."""
+
+    return any(features.get(key, False) for key in feature_files())
 
 
 def all_features() -> dict:
@@ -47,9 +82,9 @@ def select_features() -> dict:
     choices = [
         Choice(
             title=title,
-            checked=True,
+            checked=key in default_features(),
         )
-        for title in frontend_features().values()
+        for key, title in frontend_features().items()
     ]
 
     selected = questionary.checkbox(
@@ -67,6 +102,9 @@ def remove_frontend(plugin_dir: str) -> None:
     """If frontend code is not required, remove it!"""
     remove_dir(plugin_dir, "frontend")
 
+    # The translation check requires the frontend code
+    remove_file(plugin_dir, ".github", "workflows", "translations.yaml")
+
 
 def define_frontend(enabled: bool, defaults: bool = False) -> dict:
     """Define the frontend code options for the plugin."""
@@ -79,10 +117,15 @@ def define_frontend(enabled: bool, defaults: bool = False) -> dict:
     }
 
     if enabled:
+        features = all_features() if defaults else select_features()
+
+        # Do not generate frontend code if there is nothing to build
+        has_source = requires_frontend(features)
+
         frontend.update({
-            "enabled": True,
-            "features": all_features() if defaults else select_features(),
-            "translation": True if defaults else enable_translation(),
+            "enabled": has_source,
+            "features": features,
+            "translation": has_source and (defaults or enable_translation()),
         })
     else:
         frontend.update({
@@ -103,11 +146,11 @@ def update_frontend(plugin_dir: str, context: dict) -> None:
     translation = context["frontend"].get("translation", False)
 
     # Remove features which are not needed
-    for feature in frontend_features():
+    for feature, filename in feature_files().items():
         if not features.get(feature, False):
             info(f"- Removing unused frontend feature: {feature}")
 
-            remove_file(plugin_dir, "frontend", "src", f"{feature.capitalize()}.tsx")
+            remove_file(plugin_dir, "frontend", "src", filename)
 
     if not translation:
         # Remove translation files and configuration from the frontend code

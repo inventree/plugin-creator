@@ -35,6 +35,17 @@ def info(*args):
     pretty_print(*args, color='blue')
 
 
+def plugin_class_name(title: str) -> str:
+    """Convert a plugin title to a class name.
+
+    The first letter must be upper case, as the name is also used for React components.
+    (React treats a component with a lower case name as an HTML element).
+    """
+    name = title.replace(' ', '')
+
+    return name[:1].upper() + name[1:]
+
+
 def remove_file(*args):
     """Remove a file if it exists."""
     file_path = os.path.join(*args)
