@@ -40,7 +40,7 @@ test('Plugin - Activate', async ({ page }) => {
     // Right click on the plugin row, and activate the plugin
     await page.getByRole('cell', { name: 'MyCustomPlugin' }).click({ button: 'right' });
     
-    const deactivateButton = page.getByRole('button', { name: 'Deactivate', exact: true });
+    const deactivateButton = page.getByRole('menuitem', { name: 'Deactivate', exact: true });
     
     if (await deactivateButton.isVisible({ timeout: 2000 })) {
         // Plugin is already active - deactivate it first
@@ -57,7 +57,7 @@ test('Plugin - Activate', async ({ page }) => {
     await page.waitForTimeout(500);
     await page.waitForLoadState('networkidle');
 
-    await page.getByRole('button', { name: 'Activate', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Activate', exact: true }).click();
     await page.getByText('The selected plugin will be activated').waitFor();
     await page.getByRole('button', { name: 'Submit', exact: true }).click();
     await page.waitForLoadState('networkidle');
