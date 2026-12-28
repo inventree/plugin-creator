@@ -22,7 +22,7 @@ class ExampleModel(models.Model):
 
     user = models.OneToOneField(
         User, unique=True, null=False, blank=False,
-        on_delete=models.CASCADE, related_name='example_model',
+        on_delete=models.CASCADE, related_name='{{ cookiecutter.package_name }}_example_model',
         help_text=_("The user associated with this example model")
     )
     
