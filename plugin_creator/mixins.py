@@ -14,7 +14,7 @@ def available_mixins() -> list:
 
     return [
         # 'ActionMixin',
-        # 'APICallMixin',
+        'APICallMixin',  # Note: Must be listed before 'SettingsMixin'
         'AppMixin',
         # 'BarcodeMixin',
         'CurrencyExchangeMixin',
