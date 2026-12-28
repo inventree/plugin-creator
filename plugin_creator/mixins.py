@@ -15,7 +15,6 @@ def available_mixins() -> dict:
     return {
         # 'ActionMixin': 'Run custom actions via the API',
         # 'AllocateMixin': 'Customize automatic stock allocation',
-        # Note: 'APICallMixin' must be listed before 'SettingsMixin'
         'APICallMixin': 'Call external APIs (InvenTree 1.8+)',
         'AppMixin': 'Add custom database models',
         # 'BarcodeMixin': 'Support custom barcode formats',
@@ -39,6 +38,22 @@ def available_mixins() -> dict:
         'ValidationMixin': 'Add custom data validation rules',
         # 'WellKnownMixin': 'Advertise well-known URLs',
     }
+
+
+def order_mixins(mixins: list) -> list:
+    """Sort mixins into the order in which the plugin class must inherit from them.
+
+    Some mixins extend (or rely on) another mixin, and must be listed before it:
+
+    - SupplierBarcodeMixin extends BarcodeMixin
+    - SupplierMixin extends SettingsMixin
+    - APICallMixin must be listed before SettingsMixin
+
+    So, these "base" mixins are moved to the end. The order is otherwise unchanged.
+    """
+    base_mixins = ['BarcodeMixin', 'SettingsMixin']
+
+    return sorted(mixins, key=lambda mixin: mixin in base_mixins)
 
 
 def get_mixins() -> list:
