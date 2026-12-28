@@ -72,6 +72,12 @@ export default defineConfig({
         {% if cookiecutter.frontend.features.primary_action -%}
         './src/PrimaryAction.tsx',
         {%- endif %}
+        {% if cookiecutter.frontend.features.table_action -%}
+        './src/TableAction.tsx',
+        {%- endif %}
+        {% if cookiecutter.frontend.features.file_viewer -%}
+        './src/FileViewer.tsx',
+        {%- endif %}
       ],
       output: [
         // Generate two sets of output files:

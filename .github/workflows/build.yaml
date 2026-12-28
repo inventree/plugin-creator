@@ -62,6 +62,8 @@ jobs:
           test -f MyCustomPlugin/frontend/src/Spotlight.tsx
           test -f MyCustomPlugin/frontend/src/Route.tsx
           test -f MyCustomPlugin/frontend/src/PrimaryAction.tsx
+          test -f MyCustomPlugin/frontend/src/TableAction.tsx
+          test -f MyCustomPlugin/frontend/src/FileViewer.tsx
       - name: Build and Install Plugin
         run: |
           cd output/MyCustomPlugin
@@ -87,4 +89,6 @@ jobs:
           test -f my_custom_plugin/static/Spotlight.js
           test -f my_custom_plugin/static/Route.js
           test -f my_custom_plugin/static/PrimaryAction.js
+          test -f my_custom_plugin/static/TableAction.js
+          test -f my_custom_plugin/static/FileViewer.js
           test -f my_custom_plugin/static/.vite/manifest.json

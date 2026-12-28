@@ -146,3 +146,47 @@ test('Plugin - Primary Action', async ({ page }) => {
     await page.getByRole('button', { name: 'My Custom Plugin Action' }).click();
     await page.getByText('you are viewing part 50').waitFor();
 });
+
+
+/**
+ * Test that the custom table action is called with the selected rows
+ */
+test('Plugin - Table Action', async ({ page }) => {
+    await doLogin(page);
+
+    await page.goto(`${BASE_URL}/web/part/category/index/parts`);
+
+    const button = page.getByRole('button', { name: 'My Custom Plugin Table Action' });
+
+    // Button is disabled until a row is selected
+    await expect(button).toBeDisabled();
+    await page.getByRole('checkbox', { name: 'Select record' }).first().check();
+    await button.click();
+
+    await page.getByText(/you selected parts: \d+$/).waitFor();
+    await expect(button).toBeDisabled();
+});
+
+
+/**
+ * Test that the custom file viewer is used to display an attachment
+ */
+test('Plugin - File Viewer', async ({ page }) => {
+    await doLogin(page);
+
+    await page.goto(`${BASE_URL}/web/part/50/attachments`);
+
+    // Use a unique filename, so that the test can be repeated
+    const filename = `plugin-${Date.now()}.log`;
+
+    await page.locator('input[type="file"]').first().setInputFiles({
+        name: filename,
+        mimeType: 'text/plain',
+        buffer: Buffer.from('first line\n<b>second line</b>')
+    });
+
+    await page.getByRole('cell', { name: filename }).getByText(filename).click();
+
+    await page.getByText(`${filename} - 2 lines`).waitFor();
+    await page.getByText('2: <b>second line</b>').waitFor();
+});

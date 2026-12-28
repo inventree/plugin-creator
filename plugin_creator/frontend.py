@@ -23,6 +23,8 @@ def frontend_features() -> dict:
         "route": "Custom pages (routes)",
         "navigation": "Custom navigation tabs",
         "primary_action": "Custom primary actions (page header buttons)",
+        "table_action": "Custom table actions (InvenTree 1.8+)",
+        "file_viewer": "Custom file viewers (InvenTree 1.8+)",
     }
 
 
@@ -39,6 +41,8 @@ def feature_files() -> dict:
         "spotlight": "Spotlight.tsx",
         "route": "Route.tsx",
         "primary_action": "PrimaryAction.tsx",
+        "table_action": "TableAction.tsx",
+        "file_viewer": "FileViewer.tsx",
     }
 
 

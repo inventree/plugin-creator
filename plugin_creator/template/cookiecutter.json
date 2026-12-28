@@ -44,7 +44,9 @@
             "spotlight": true,
             "route": true,
             "navigation": true,
-            "primary_action": true
+            "primary_action": true,
+            "table_action": true,
+            "file_viewer": true
         }
     }
 }

@@ -281,6 +281,56 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
                 },
             }
         ]
+    {% endif %}
+
+    {% if cookiecutter.frontend.features.table_action -%}
+    # Custom table actions
+    # Note: Requires InvenTree 1.8 or newer (ignored by older versions)
+    def get_ui_table_actions(self, request, context, **kwargs):
+        """Return a list of custom actions to be displayed in the header of a table."""
+
+        # Only display this action for tables which contain parts
+        if context.get('model_type') != 'part':
+            return []
+
+        return [
+            {
+                'key': '{{ cookiecutter.plugin_slug }}-table-action',
+                'title': '{{ cookiecutter.plugin_title }} Table Action',
+                'description': 'Custom table action',
+                'icon': 'ti:list-check:outline',
+                # This function is called when the button is clicked
+                'source': self.plugin_static_file('TableAction.js:{{ cookiecutter.plugin_name }}TableAction'),
+                'options': {
+                    'color': 'blue',
+                    # Disable the button until at least one row is selected
+                    'requires_selection': True,
+                },
+            }
+        ]
+    {% endif %}
+
+    {% if cookiecutter.frontend.features.file_viewer -%}
+    # Custom file viewers
+    # Note: Requires InvenTree 1.8 or newer (ignored by older versions)
+    def get_ui_file_viewers(self, request, context, **kwargs):
+        """Return a list of custom viewers for file attachments."""
+        return [
+            {
+                'key': '{{ cookiecutter.plugin_slug }}-file-viewer',
+                'title': '{{ cookiecutter.plugin_title }} Viewer',
+                'description': 'Custom file viewer',
+                'icon': 'ti:file-text:outline',
+                'source': self.plugin_static_file('FileViewer.js:Render{{ cookiecutter.plugin_name }}FileViewer'),
+                'options': {
+                    # Specify the file types which are supported by this viewer
+                    # By default, plugin viewers are shown ahead of any built-in viewers
+                    'extensions': ['log'],
+                    # Maximum supported file size (in bytes)
+                    'max_size': 1024 * 1024,
+                },
+            }
+        ]
     {%- endif -%}
     {%- endif -%}
     {%- endif %}
