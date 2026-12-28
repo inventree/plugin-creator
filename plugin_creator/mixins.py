@@ -13,28 +13,31 @@ def available_mixins() -> dict:
     # TODO: Support the commented out mixins
 
     return {
-        # 'ActionMixin',
+        # 'ActionMixin': 'Run custom actions via the API',
+        # 'AllocateMixin': 'Customize automatic stock allocation',
         # Note: 'APICallMixin' must be listed before 'SettingsMixin'
         'APICallMixin': 'Call external APIs (InvenTree 1.8+)',
         'AppMixin': 'Add custom database models',
-        # 'BarcodeMixin',
+        # 'BarcodeMixin': 'Support custom barcode formats',
         'CurrencyExchangeMixin': 'Provide currency exchange rates',
+        # 'DataExportMixin': 'Customize data exports',
         'EventMixin': 'Respond to InvenTree events',
-        # 'DataExportMixin',
-        # 'IconPackMixin',
-        # 'LabelPrintingMixin',
+        # 'IconPackMixin': 'Add custom icon packs',
+        # 'LabelPrintingMixin': 'Support custom label printers',
         'LocateMixin': 'Locate stock items and locations',
-        # 'MailMixin',
-        # 'NavigationMixin',
-        # 'NotificationMixin',
+        # 'MachineDriverMixin': 'Add custom machine types and drivers',
+        # 'MailMixin': 'Process incoming and outgoing emails',
+        # 'NotificationMixin': 'Send notifications via external services',
         'ReportMixin': 'Add custom data to reports and labels',
         'ScheduleMixin': 'Run scheduled background tasks',
         'SettingsMixin': 'Add configurable plugin settings',
-        # 'SupplierBarcodeMixin',
+        # 'SupplierBarcodeMixin': 'Support supplier barcodes',
+        # 'SupplierMixin': 'Import part data from suppliers',
         'TransitionMixin': 'Customize order status transitions',
         'UrlsMixin': 'Add custom API endpoints',
         'UserInterfaceMixin': 'Add custom user interface elements',
         'ValidationMixin': 'Add custom data validation rules',
+        # 'WellKnownMixin': 'Advertise well-known URLs',
     }
 
 
