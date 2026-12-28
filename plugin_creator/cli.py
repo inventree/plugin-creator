@@ -170,7 +170,7 @@ def main():
 
     args = parser.parse_args()
 
-    info("InvenTree Plugin Creator Tool")
+    info(f"InvenTree Plugin Creator Tool v{PLUGIN_CREATOR_VERSION}")
 
     context = default_values()
     context.update(config.load_config())
