@@ -54,7 +54,7 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
     {%- if cookiecutter.min_version %}
     MIN_VERSION = '{{ cookiecutter.min_version }}'  # Required for the mixins used by this plugin
     {%- else %}
-    # MIN_VERSION = '0.18.0'
+    # MIN_VERSION = '1.0.0'
     {%- endif %}
     # MAX_VERSION = '2.0.0'
 
