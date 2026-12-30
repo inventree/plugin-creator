@@ -1,8 +1,13 @@
 """{{ cookiecutter.plugin_description }}"""
 
-{% if "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list -%}
+{% if "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list and "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list -%}
+from company.models import Company, ManufacturerPart, SupplierPart
+from part.models import Part
+{% elif "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list -%}
 from company.models import ManufacturerPart, SupplierPart
 from part.models import Part
+{% elif "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list -%}
+from company.models import Company
 {% endif %}
 {% if "TransitionMixin" in cookiecutter.plugin_mixins.mixin_list -%}
 from collections.abc import Callable
@@ -91,18 +96,11 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
             'protected': True,  # Hide the value from users
         },
         {%- endif %}
-        {%- if "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list %}
-        'SUPPLIER_ID': {
-            'name': 'Supplier',
-            'description': 'The supplier company whose barcodes this plugin decodes',
-            'model': 'company.company',
-            'model_filters': {'is_supplier': True},
-        },
-        {%- endif %}
-        {%- if "SupplierDataMixin" in cookiecutter.plugin_mixins.mixin_list and "SupplierMixin" not in cookiecutter.plugin_mixins.mixin_list %}
+        {%- if "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list or "SupplierDataMixin" in cookiecutter.plugin_mixins.mixin_list or "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list %}
+        # The supplier company which this plugin integrates with
         'SUPPLIER': {
             'name': 'Supplier',
-            'description': 'The supplier company which this plugin provides data for',
+            'description': 'The supplier company which this plugin integrates with',
             'model': 'company.company',
             'model_filters': {'is_supplier': True},
         },
@@ -207,10 +205,24 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
     # Decode supplier barcodes (from SupplierBarcodeMixin)
     # Ref: https://docs.inventree.org/en/latest/plugins/mixins/barcode/#supplierbarcodemixin
     # The mixin matches the decoded fields against parts and purchase orders,
-    # for the supplier company selected in the 'SUPPLIER_ID' setting
+    # for the supplier company returned by get_supplier()
+    def get_supplier(self, cache: bool = False):
+        """Return the supplier company selected in the 'SUPPLIER' setting.
 
-    # If 'SUPPLIER_ID' is not set, a supplier company with this name is selected (if exactly one matches)
-    DEFAULT_SUPPLIER_NAME = 'My Supplier'
+        Replaces the SupplierBarcodeMixin default, which reads a separate 'SUPPLIER_ID' setting.
+        """
+        if cache and hasattr(self, '_supplier'):
+            return self._supplier
+
+        supplier = None
+
+        if pk := self.get_setting('SUPPLIER'):
+            supplier = Company.objects.filter(pk=pk, is_supplier=True).first()
+
+        if cache:
+            self._supplier = supplier
+
+        return supplier
 
     def extract_barcode_fields(self, barcode_data: str) -> dict[str, str]:
         """Extract the data fields from a supplier barcode.
