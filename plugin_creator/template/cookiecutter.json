@@ -15,12 +15,16 @@
             "ReportMixin",
             "ScheduleMixin",
             "SettingsMixin",
+            "SupplierBarcodeMixin",
+            "SupplierDataMixin",
+            "SupplierMixin",
             "TransitionMixin",
             "UserInterfaceMixin",
             "UrlsMixin",
             "ValidationMixin"
         ]
     },
+    "min_version": "",
     "plugin_description": "A short description of the project",
     "project_url": "https://my-project-url.com",
     "author_name": "John Doe",

@@ -1,5 +1,14 @@
 """{{ cookiecutter.plugin_description }}"""
 
+{% if "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list and "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list -%}
+from company.models import Company, ManufacturerPart, SupplierPart
+from part.models import Part
+{% elif "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list -%}
+from company.models import ManufacturerPart, SupplierPart
+from part.models import Part
+{% elif "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list -%}
+from company.models import Company
+{% endif %}
 {% if "TransitionMixin" in cookiecutter.plugin_mixins.mixin_list -%}
 from collections.abc import Callable
 from django.db.models import Model
@@ -13,6 +22,9 @@ from plugin import InvenTreePlugin
 from plugin.mixins import {{ cookiecutter.plugin_mixins.mixin_list | map('trim') | join(', ') }}
 {%- if "APICallMixin" in cookiecutter.plugin_mixins.mixin_list %}
 from plugin.mixins import api
+{%- endif %}
+{%- if "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list %}
+from plugin.mixins import supplier
 {%- endif %}
 {% endif %}
 from . import PLUGIN_VERSION
@@ -39,10 +51,10 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
     LICENSE = "{{ cookiecutter.license_key }}"
 
     # Optionally specify supported InvenTree versions
-    {%- if "APICallMixin" in cookiecutter.plugin_mixins.mixin_list %}
-    MIN_VERSION = '1.8.0'  # Required for the APICallMixin features used by this plugin
+    {%- if cookiecutter.min_version %}
+    MIN_VERSION = '{{ cookiecutter.min_version }}'  # Required for the mixins used by this plugin
     {%- else %}
-    # MIN_VERSION = '0.18.0'
+    # MIN_VERSION = '1.0.0'
     {%- endif %}
     # MAX_VERSION = '2.0.0'
 
@@ -82,6 +94,15 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
             'name': 'API Key',
             'description': 'Key used to authenticate with the external API',
             'protected': True,  # Hide the value from users
+        },
+        {%- endif %}
+        {%- if "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list or "SupplierDataMixin" in cookiecutter.plugin_mixins.mixin_list or "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list %}
+        # The supplier company which this plugin integrates with
+        'SUPPLIER': {
+            'name': 'Supplier',
+            'description': 'The supplier company which this plugin integrates with',
+            'model': 'company.company',
+            'model_filters': {'is_supplier': True},
         },
         {%- endif %}
     }
@@ -179,6 +200,135 @@ class {{ cookiecutter.plugin_name }}(InvenTreePlugin):
         """Callback function called after a report is generated."""
         ...
 
+    {%- endif %}
+    {% if "SupplierBarcodeMixin" in cookiecutter.plugin_mixins.mixin_list %}
+    # Decode supplier barcodes (from SupplierBarcodeMixin)
+    # Ref: https://docs.inventree.org/en/latest/plugins/mixins/barcode/#supplierbarcodemixin
+    # The mixin matches the decoded fields against parts and purchase orders,
+    # for the supplier company returned by get_supplier()
+    def get_supplier(self, cache: bool = False):
+        """Return the supplier company selected in the 'SUPPLIER' setting.
+
+        Replaces the SupplierBarcodeMixin default, which reads a separate 'SUPPLIER_ID' setting.
+        """
+        if cache and hasattr(self, '_supplier'):
+            return self._supplier
+
+        supplier = None
+
+        if pk := self.get_setting('SUPPLIER'):
+            supplier = Company.objects.filter(pk=pk, is_supplier=True).first()
+
+        if cache:
+            self._supplier = supplier
+
+        return supplier
+
+    def extract_barcode_fields(self, barcode_data: str) -> dict[str, str]:
+        """Extract the data fields from a supplier barcode.
+
+        This is called for every scanned barcode: return an empty dict
+        (rather than raising an exception) if the barcode is not from this supplier.
+
+        Barcode data is untrusted user input: check its format strictly
+        (e.g. with re.fullmatch) before decoding it.
+
+        Returns:
+            A dict which maps standard field names (e.g. self.SUPPLIER_PART_NUMBER) to values
+        """
+        # TODO: Decode barcodes in this supplier's format
+        # Tip: self.parse_ecia_barcode2d(barcode_data) decodes ECIA standard barcodes
+        return {}
+    {%- endif %}
+    {% if "SupplierDataMixin" in cookiecutter.plugin_mixins.mixin_list %}
+    # Fetch live data for existing supplier parts (from SupplierDataMixin)
+    # Ref: https://docs.inventree.org/en/latest/plugins/mixins/supplier_data/
+    def supports_supplier_part(self, supplier_part) -> bool:
+        """Return True if this plugin can provide data for the given supplier part."""
+        # Support supplier parts from the company selected in the 'SUPPLIER' setting
+        pk = self.get_setting('SUPPLIER', cache=True)
+
+        return bool(pk) and str(supplier_part.supplier_id) == str(pk)
+
+    def fetch_supplier_data(self, supplier_part, **kwargs):
+        """Look up one supplier part at the supplier.
+
+        The returned data is checked, then written to the supplier part, by the mixin.
+
+        Returns:
+            A supplier_data.SupplierPartData object, or None if the supplier does not know the part
+        """
+        # TODO: Request data for supplier_part.SKU from the supplier, and return it, e.g.
+        # from decimal import Decimal
+        # from plugin.mixins import supplier_data
+        #
+        # return supplier_data.SupplierPartData(
+        #     sku=supplier_part.SKU,
+        #     available=Decimal(100),
+        #     lead_time_days=14,
+        #     price_breaks=[
+        #         supplier_data.PriceBreak(quantity=1, price=Decimal('1.50'), currency='USD'),
+        #     ],
+        # )
+    {%- endif %}
+    {% if "SupplierMixin" in cookiecutter.plugin_mixins.mixin_list %}
+    # Import parts from a supplier (from SupplierMixin)
+    # Ref: https://docs.inventree.org/en/latest/plugins/mixins/supplier/
+    # The mixin adds a 'SUPPLIER' setting, which selects the supplier company
+    def get_suppliers(self) -> list[supplier.Supplier]:
+        """Return the suppliers which this plugin connects to."""
+        # TODO: Return one Supplier for each supplier (or set of credentials), e.g.
+        # return [supplier.Supplier(slug='my-supplier', name='My Supplier')]
+        return []
+
+    def get_search_results(self, supplier_slug: str, term: str) -> list[supplier.SearchResult]:
+        """Search the supplier for parts matching the given term."""
+        # TODO: Search the supplier, and return a SearchResult for each matching part
+        return []
+
+    def get_import_data(self, supplier_slug: str, part_id: str):
+        """Return the supplier's data for the selected part.
+
+        The returned object is passed to the other import methods.
+
+        Raises:
+            supplier.PartNotFoundError: If the part cannot be found
+        """
+        # TODO: Fetch the part data from the supplier
+        raise supplier.PartNotFoundError()
+
+    def get_pricing_data(self, data) -> dict[int, tuple[float, str]]:
+        """Return the price breaks for the part, e.g. {1: (1.50, 'USD'), 100: (1.20, 'USD')}."""
+        # TODO: Extract the price breaks from the part data
+        return {}
+
+    def get_parameters(self, data) -> list[supplier.ImportParameter]:
+        """Return the parameters for the part."""
+        # TODO: Extract the parameters from the part data
+        return []
+
+    def import_part(self, data, *, category, creation_user) -> Part:
+        """Create (or find) the Part for the imported data.
+
+        Arguments:
+            data: The object returned by get_import_data
+            category: The PartCategory selected by the user (may be None)
+            creation_user: The User who is importing the part (may be None)
+        """
+        # TODO: Create the part, e.g. Part.objects.create(name=..., category=category, purchaseable=True)
+        raise NotImplementedError('import_part is not implemented')
+
+    def import_manufacturer_part(self, data, *, part: Part) -> ManufacturerPart:
+        """Create (or find) the ManufacturerPart for the imported data."""
+        # TODO: Find or create the manufacturer company, and create the manufacturer part
+        raise NotImplementedError('import_manufacturer_part is not implemented')
+
+    def import_supplier_part(
+        self, data, *, part: Part, manufacturer_part: ManufacturerPart
+    ) -> SupplierPart:
+        """Create (or find) the SupplierPart for the imported data."""
+        # TODO: Create the supplier part, for the company returned by self.supplier_company
+        raise NotImplementedError('import_supplier_part is not implemented')
     {%- endif %}
     {% if "UrlsMixin" in cookiecutter.plugin_mixins.mixin_list %}
     # Custom URL endpoints (from UrlsMixin)
