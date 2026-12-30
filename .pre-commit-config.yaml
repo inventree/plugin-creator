@@ -1,3 +1,5 @@
+# The template contains Jinja tags, so its files are not valid Python / TOML
+exclude: ^plugin_creator/template/
 repos:
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
